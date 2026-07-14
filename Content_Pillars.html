@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Pillars — Majed Playbook + REVV</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0C0A08; color:#EDE8E0; font-family:sans-serif; font-size:13px; min-height:100vh; }
+
+  .header { background:#0F0D09; border-bottom:1px solid #2A2318; padding:14px 22px; display:flex; justify-content:space-between; align-items:center; }
+  .header-label { color:#C9A84C; font-size:9px; letter-spacing:5px; font-weight:700; margin-bottom:3px; }
+  .header-title { font-size:17px; font-weight:800; }
+  .header-sub { color:#7A7060; font-size:10px; margin-top:2px; }
+  .brand-btns { display:flex; gap:8px; }
+  .brand-btn { border:1px solid #2A2318; border-radius:4px; padding:8px 16px; font-size:10px; font-weight:700; letter-spacing:2px; cursor:pointer; transition:all 0.2s; background:#141210; color:#EDE8E0; }
+  .brand-btn.active { background:#C9A84C; color:#0C0A08; border-color:#C9A84C; }
+
+  .body { display:flex; min-height:calc(100vh - 70px); }
+
+  .sidebar { width:100%; padding:20px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; transition:width 0.2s; flex-shrink:0; }
+  .sidebar.narrow { width:300px; }
+
+  .intro-box { background:linear-gradient(135deg,#1A0D05,#0C0A08); border:1px solid rgba(201,168,76,0.2); border-radius:8px; padding:16px; margin-bottom:4px; }
+  .intro-label { color:#C9A84C; font-size:9px; letter-spacing:4px; font-weight:700; margin-bottom:8px; }
+  .intro-text { color:#F5EDD5; font-size:12px; line-height:1.7; }
+
+  .pillar-card { background:#141210; border:1px solid #2A2318; border-radius:6px; padding:14px 16px; cursor:pointer; transition:all 0.15s; }
+  .pillar-card:hover { background:#1A1610; }
+  .pillar-card.selected { background:#1A1610; }
+  .pillar-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; }
+  .pillar-chapter { font-size:9px; letter-spacing:3px; font-weight:700; margin-bottom:3px; }
+  .pillar-name { font-size:15px; font-weight:800; }
+  .pillar-pct { border-radius:4px; padding:4px 10px; text-align:center; }
+  .pillar-pct-num { font-size:16px; font-weight:800; }
+  .pillar-bar-bg { background:#1A1610; border-radius:2px; height:4px; margin-bottom:8px; }
+  .pillar-bar { height:4px; border-radius:2px; }
+  .pillar-tagline { color:#AAA; font-size:11px; line-height:1.5; }
+
+  .formula-box { background:#141210; border:1px solid #2A2318; border-radius:8px; padding:16px; margin-top:4px; }
+  .formula-label { color:#C9A84C; font-size:9px; letter-spacing:4px; font-weight:700; margin-bottom:14px; }
+  .formula-sub { color:#7A7060; font-size:11px; margin-bottom:12px; }
+  .formula-row { display:flex; gap:12px; padding:8px 0; border-bottom:1px solid #2A2318; }
+  .formula-step { color:#C9A84C; font-weight:800; font-size:13px; min-width:24px; }
+  .formula-name { color:#FFFFFF; font-size:12px; font-weight:700; margin-bottom:3px; }
+  .formula-desc { color:#7A7060; font-size:11px; line-height:1.5; }
+
+  .detail { flex:1; padding:20px; overflow-y:auto; border-left:1px solid #2A2318; display:none; }
+  .detail.visible { display:block; }
+  .detail-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+  .detail-chapter { font-size:9px; letter-spacing:4px; font-weight:700; margin-bottom:4px; }
+  .detail-title { font-size:22px; font-weight:800; margin-bottom:6px; }
+  .detail-tagline { font-size:13px; font-style:italic; }
+  .close-btn { background:none; border:1px solid #2A2318; border-radius:4px; color:#7A7060; padding:6px 12px; cursor:pointer; font-size:12px; flex-shrink:0; }
+
+  .section { border-radius:6px; padding:14px; margin-bottom:12px; }
+  .section-label { font-size:9px; letter-spacing:3px; font-weight:700; margin-bottom:8px; color:#C9A84C; }
+  .section-text { font-size:12px; line-height:1.7; color:#CCC; }
+  .section-bg-card { background:#141210; border:1px solid #2A2318; }
+  .section-bg-dark { background:#1A1610; border:1px solid #2A2318; }
+  .section-bg-gold { background:#1A1005; }
+
+  .item-row { display:flex; gap:10px; padding:6px 0; border-bottom:1px solid #2A2318; }
+  .item-row:last-child { border-bottom:none; }
+  .item-num { font-weight:800; font-size:11px; min-width:18px; }
+  .item-text { font-size:12px; line-height:1.5; color:#BBB; }
+
+  .avoid-label { color:#E05A2B; }
+  .avoid-border { border:1px solid rgba(224,90,43,0.2); }
+
+  .footer { background:#0F0D09; border-top:1px solid #2A2318; padding:9px 22px; display:flex; justify-content:space-between; }
+  .footer-text { color:#7A7060; font-size:9px; letter-spacing:2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-label">CONTENT PILLARS</div>
+    <div class="header-title">MAJED PLAYBOOK + REVV</div>
+    <div class="header-sub">All pillars across both brands — what they are, what they cover, how they work</div>
+  </div>
+  <div class="brand-btns">
+    <button class="brand-btn active" onclick="switchBrand('majed', this)">@MAJEDPLAYBOOK</button>
+    <button class="brand-btn" onclick="switchBrand('revv', this)">@REVVRIYADH</button>
+  </div>
+</div>
+
+<div class="body">
+  <div class="sidebar" id="sidebar">
+
+    <div class="intro-box" id="intro-majed">
+      <div class="intro-label">THE BOOK FRAMEWORK</div>
+      <div class="intro-text">Each pillar is a chapter of the Majed Playbook — the physical leather book that fills across 12 months on camera. Chapter 00 opens on Day 1 with a blank page. Chapter 06 closes on opening day when the book goes to REVV permanently.</div>
+    </div>
+
+    <div class="intro-box" id="intro-revv" style="display:none">
+      <div class="intro-label">THE VISUAL RULE</div>
+      <div class="intro-text">Every REVV video must show at least two of the four pillars. A clip showing only exercise looks like a gym. Only treatment looks like a clinic. Only sauna looks like a spa. Combine the elements.</div>
+    </div>
+
+    <div id="pillars-majed"></div>
+    <div id="pillars-revv" style="display:none"></div>
+
+    <div class="formula-box" id="formula-revv" style="display:none">
+      <div class="formula-label">THE VIDEO FORMULA</div>
+      <div class="formula-sub">Every REVV content piece follows this structure.</div>
+      <div class="formula-row"><div class="formula-step">01</div><div><div class="formula-name">Problem</div><div class="formula-desc">Name the athletic problem or restriction. Specific to a sport where possible.</div></div></div>
+      <div class="formula-row"><div class="formula-step">02</div><div><div class="formula-name">Check</div><div class="formula-desc">Show the assessment or screen that identifies the problem precisely.</div></div></div>
+      <div class="formula-row"><div class="formula-step">03</div><div><div class="formula-name">Intervention</div><div class="formula-desc">Show the treatment, recovery tool, or movement correction. Staff guiding.</div></div></div>
+      <div class="formula-row"><div class="formula-step">04</div><div><div class="formula-name">Re-Test</div><div class="formula-desc">Same camera angle as the initial check. One clear improvement shown visually.</div></div></div>
+      <div class="formula-row" style="border:none"><div class="formula-step">05</div><div><div class="formula-name">Takeaway</div><div class="formula-desc">One line. What this means for the athlete and their sport. A practical next step.</div></div></div>
+    </div>
+
+  </div>
+
+  <div class="detail" id="detail">
+    <div class="detail-header">
+      <div>
+        <div class="detail-chapter" id="d-chapter"></div>
+        <div class="detail-title" id="d-title"></div>
+        <div class="detail-tagline" id="d-tagline"></div>
+      </div>
+      <button class="close-btn" onclick="closeDetail()">Close</button>
+    </div>
+    <div id="d-content"></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="footer-text">MAJED PLAYBOOK + REVV — CONTENT PILLARS — CONFIDENTIAL</div>
+  <div class="footer-text">AI ENHANCED. HUMAN FOCUSED. ATHLETE BUILT.</div>
+</div>
+
+<script>
+const MAJED = [
+  { id:"race", chapter:"Chapter 00", name:"Race Lab", pct:25, color:"#E05A2B",
+    tagline:"The account most distinctive pillar. Nobody else has this.",
+    what:"Majed narrates his obstacle racing and extreme sport life through a clinical lens. Every race is a case study. He does it, he measures it, he explains what happened in the body medically.",
+    covers:["Pre-race 7-day protocol","Post-race data reveals — HRV, sleep, resting HR","Injury lessons from the course","Race fueling mistakes made as a physician","Wearable data annotated in the playbook","Race week content: Stories on course, data reveal reel, clinical breakdown carousel"],
+    series:"Race Lab series — one per race event. One race generates 5 to 7 pieces of content automatically.",
+    bookNote:"Every race gets a dedicated page in the Majed Playbook. Handwritten data entries. Hand-drawn anatomy diagrams. The race notes accumulate across 12 months.",
+    whyItWorks:"A physician who races extreme obstacles and narrates what happens to his body medically. The race footage is the proof of the clinical knowledge. No other Arabic creator has this combination." },
+  { id:"train", chapter:"Chapter 01", name:"Train", pct:20, color:"#C9A84C",
+    tagline:"How to train with intent, not just effort.",
+    what:"Load management, injury prevention, periodisation, when to push and when to pull back. How to build a body that lasts — not just one that performs today.",
+    covers:["Why training through pain makes injuries worse","The real meaning of progressive overload","How to know when to push and when to rest","Sport-specific training errors seen most in Riyadh","What extreme sport teaches about sustainable training"],
+    series:"Body Report — every Monday, 52 weeks across the year. Opens book, writes topic on camera, delivers one clinical insight, closes book. Same ritual every week.",
+    bookNote:"Body Reports fill the first section of the playbook. 52 entries across 12 months. The book visibly fills week by week on camera.",
+    whyItWorks:"Consistency is the product. By Month 3 followers wait for Monday. By Month 6 the book is visibly worn. 52 Body Reports = 52 pages = the spine of the playbook." },
+  { id:"move", chapter:"Chapter 02", name:"Move", pct:20, color:"#7EB8A0",
+    tagline:"Your body moves differently than you think it does.",
+    what:"Movement quality, screening, mobility, biomechanics. The way most athletes move is already creating injuries they have not felt yet.",
+    covers:["The squat test that reveals everything about your hips","Why padel players in Riyadh have the same shoulder problem","Movement screening — what it is and why every athlete needs one","The single movement pattern causing most recreational sport injuries","Self-assessments the audience can do while watching"],
+    series:"Sport Spotlight — once per month. One sport, clinical breakdown of its most common injuries and movement patterns. Each carousel drives sharing inside that sport community.",
+    bookNote:"Each sport gets a dedicated section in the playbook with a header page. The sport name written clearly as the chapter header before filming.",
+    whyItWorks:"Sport communities share content aggressively. A padel carousel circulates in every padel WhatsApp group in Riyadh. Each episode expands the audience into a new community." },
+  { id:"recover", chapter:"Chapter 03", name:"Recover + Fuel", pct:20, color:"#7E9EB8",
+    tagline:"Everything that happens between sessions determines what happens in them.",
+    what:"Sleep, HRV, cold plunge, sauna, active recovery, race fueling, Ramadan athlete protocol, hydration in extreme heat. Fuel absorbed into Recover because both cover the same territory.",
+    covers:["Cold plunge science — what is real and what is marketing","HRV baseline vs single reading — what most people get wrong","Why sleep is a performance intervention","Race fueling protocol — what Majed actually does","Ramadan and athletic performance — the honest physician guide","Hydration in Riyadh heat — the numbers that matter"],
+    series:"Playbook vs Internet — every two weeks. One popular health or performance claim tested against the clinical evidence. Always closes: the internet is not wrong, it is incomplete. Use both.",
+    bookNote:"Recovery entries include real wearable data annotations. The cold plunge page has a simple diagram. The HRV page has a trend line drawn by hand.",
+    whyItWorks:"High save and share rate. The use both close positions Majed as the upgrade to popular content, not its enemy." },
+  { id:"clinic", chapter:"Chapter 04", name:"The Clinic", pct:10, color:"#C4A882",
+    tagline:"This week I saw the same pattern in three different athletes.",
+    what:"Anonymised observations from Majed's clinical practice. Real patterns from a real physician seeing real athletes. No other creator in the Arabic space has access to this material.",
+    covers:["The most common pattern seen this week in clinic","What movement screenings reveal that athletes are always surprised by","The question asked most in clinic that nobody talks about online","Three athletes this month with the same complaint — here is the mechanism","What serious athletes who are not injured look like on assessment"],
+    series:"This Week in the Clinic — monthly. Strict anonymisation required. Never identifiable. Legal clarity on professional communication boundaries needed before any episode goes live.",
+    bookNote:"Clinic observations noted anonymously in a separate section — no names, no identifiable details, only clinical patterns.",
+    whyItWorks:"Real clinical observation is the deepest credibility signal available. The pattern framing signals genuine expertise that no fitness creator can fake." },
+  { id:"mindset", chapter:"Chapter 05", name:"Mindset", pct:5, color:"#A07EB8",
+    tagline:"Rare format. Maximum impact because it appears only 5 percent of the time.",
+    what:"The psychological side of being a serious athlete. Identity, discipline, return from injury, what extreme sport teaches about managing fear and doubt.",
+    covers:["Why injured athletes come back too early — the psychology","What extreme sport teaches about managing fear","Identity: what happens to athletes when they cannot train","Discipline vs motivation — what actually drives consistent people","The mental wall in obstacle racing — and how to train for it"],
+    series:"No recurring series. One-off vulnerability reels once per month. No book on the desk. No props. Direct camera. One take.",
+    bookNote:"These reels are deliberately prop-free. The book is not present. Its absence is the signal: what follows is off the record.",
+    whyItWorks:"Vulnerability in experts builds more trust than competence alone. The rarity is the power. Once per month it lands harder than anything else." },
+  { id:"revv", chapter:"Chapter 06", name:"REVV", pct:5, color:"#C9A84C",
+    tagline:"Seeds the facility without selling it. Starts at 5 percent. Ends at 80 percent.",
+    what:"Behind the scenes of building REVV. Why Majed is building it, what it looks like, who it is for, how the playbook philosophy becomes physical inside its walls.",
+    covers:["Why I am building REVV — the moment it became obvious","What AI-enhanced athlete care actually means in practice","The founding member story — why early matters","How my racing life shaped every decision inside REVV","The REVV section at the back of the playbook growing over 12 months"],
+    series:"REVV Philosophy Series — monthly from Month 7. Month 7: Timing. Month 8: AI. Month 9: The human element. Month 10: Membership.",
+    bookNote:"The back 30 pages of the Majed Playbook are the REVV section. This section fills with REVV content throughout 12 months.",
+    whyItWorks:"Three months of trust makes the REVV content land as earned rather than advertised. By the time the CTA arrives it feels like a natural conclusion, not a sales pitch." },
+];
+
+const REVV = [
+  { id:"trainready", name:"Train Ready", color:"#E05A2B",
+    tagline:"REVV helps athletes move and perform better without looking like a regular gym.",
+    what:"Light performance work, movement quality, activation, landing mechanics, deceleration drills, mobility under load, return-to-sport movement. Athletic and purposeful — never a gym workout.",
+    covers:["Jump landing and deceleration mechanics","Sport-specific activation drills","Mobility under load","Return-to-sport movement progressions","Staff cueing athlete movement on camera"],
+    visualRule:"If the clip shows only exercise it looks like a gym. Always combine with at least one other element: assessment, recovery, or measured progress.",
+    scenes:["Staff observing and cueing a movement drill","Athlete performing sport-specific drill in the movement lane","Before and after movement quality comparison from same camera angle"],
+    avoid:"Random equipment demos. Generic gym content. Bodybuilding exercises without clinical context." },
+  { id:"recover", name:"Recover Like an Athlete", color:"#7E9EB8",
+    tagline:"Recovery is part of performance, not relaxation only.",
+    what:"Cold plunge, sauna, compression boots, manual recovery, assisted stretching, breathing reset, hydration, post-session reset. Everything positioned as active recovery for athletic performance.",
+    covers:["Compression boots in use — athlete relaxing but purposefully","Cold plunge entry and the clinical reason why","Sauna protocols explained by staff","Assisted stretching with staff guidance","Breathing reset after a hard session"],
+    visualRule:"Recovery bay must look warm, premium, and athletic. Not spa-like. Not clinical. Towels, athlete gear, water visible. Staff present or nearby.",
+    scenes:["The REVV Reset: readiness check, manual recovery, compression, cold or heat, breathing reset","Day-After Protocol: sore athlete going through the full recovery sequence","Staff explaining one recovery tool and why athletes use it"],
+    avoid:"Empty sauna shots. Candlelit spa aesthetic. Passive relaxation without athletic context." },
+  { id:"assess", name:"Assess Before You Guess", color:"#7EB8A0",
+    tagline:"Athletes should know their body, not guess.",
+    what:"Baseline testing, readiness checks, mobility screens, asymmetry checks, strength tests, range of motion measurement, re-testing after intervention. REVV measures and guides — it does not just treat.",
+    covers:["Mobility screen at the assessment wall","Single-leg balance and control test","Shoulder rotation assessment","Readiness check on the tablet or screen","The before and after re-test from the same camera angle"],
+    visualRule:"The re-test is the most credible format. Film initial test. Film intervention. Film re-test from exactly the same angle. Show one clear improvement or takeaway.",
+    scenes:["Athlete Check-In: arrive, quick readiness screen, staff reviews tablet, one recommendation, move into session","The Re-Test Moment: initial test, intervention, re-test, one clear result"],
+    avoid:"Empty treatment rooms. Equipment without people. Overly staged clinical setups without athletic purpose." },
+  { id:"fix", name:"Fix Then Build", color:"#A07EB8",
+    tagline:"REVV rebuilds athletic capacity, not just pain relief.",
+    what:"Physiotherapy, rehab, controlled loading, confidence rebuilding, progressive sport-specific movement. The arc always points toward return to sport — not just symptom relief.",
+    covers:["Controlled loading progression on a recovering athlete","Sport-specific movement drill as part of rehab","Staff explaining the return-to-sport timeline","The clearance moment — athlete performing a sport test confidently","Before the injury versus after the programme comparison"],
+    visualRule:"Every rehab clip must show forward motion. The athlete is always getting somewhere. Staff always guiding toward a sport goal, not just treating a body part.",
+    scenes:["Return Stronger Session: physio review, movement test, controlled loading, return-to-sport movement, next target set","Football Return: hamstring loading, deceleration drill, single-leg landing, direction change test"],
+    avoid:"Passive treatment only. Athlete lying on table with no movement or progression shown. Pain-focused framing." },
+];
+
+let currentBrand = 'majed';
+let selectedId = null;
+
+function renderPillars(brand) {
+  const data = brand === 'majed' ? MAJED : REVV;
+  const container = document.getElementById('pillars-' + brand);
+  container.innerHTML = '';
+  data.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'pillar-card' + (selectedId === p.id ? ' selected' : '');
+    card.style.borderLeft = '3px solid ' + p.color;
+    card.style.borderColor = selectedId === p.id ? p.color : '#2A2318';
+    card.innerHTML = `
+      <div class="pillar-top">
+        <div>
+          ${p.chapter ? `<div class="pillar-chapter" style="color:${p.color}">${p.chapter}</div>` : ''}
+          <div class="pillar-name">${p.name}</div>
+        </div>
+        ${p.pct ? `<div class="pillar-pct" style="background:${p.color}22;border:1px solid ${p.color}44"><div class="pillar-pct-num" style="color:${p.color}">${p.pct}%</div></div>` : ''}
+      </div>
+      ${p.pct ? `<div class="pillar-bar-bg"><div class="pillar-bar" style="width:${p.pct}%;background:${p.color}"></div></div>` : ''}
+      <div class="pillar-tagline">${p.tagline}</div>
+    `;
+    card.onclick = () => selectPillar(p.id, brand);
+    container.appendChild(card);
+  });
+}
+
+function selectPillar(id, brand) {
+  const data = brand === 'majed' ? MAJED : REVV;
+  if (selectedId === id) {
+    selectedId = null;
+    closeDetail();
+    renderPillars(brand);
+    return;
+  }
+  selectedId = id;
+  renderPillars(brand);
+  const p = data.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById('d-chapter').textContent = p.chapter || '';
+  document.getElementById('d-chapter').style.color = p.color;
+  document.getElementById('d-title').textContent = p.name;
+  document.getElementById('d-tagline').textContent = p.tagline;
+  document.getElementById('d-tagline').style.color = p.color;
+
+  let html = '';
+
+  html += `<div class="section section-bg-card" style="border-left:3px solid ${p.color}">
+    <div class="section-label">WHAT IT IS</div>
+    <div class="section-text">${p.what}</div>
+  </div>`;
+
+  html += `<div class="section section-bg-card">
+    <div class="section-label">WHAT IT COVERS</div>
+    ${p.covers.map((c,i) => `<div class="item-row"><div class="item-num" style="color:${p.color}">${String(i+1).padStart(2,'0')}</div><div class="item-text">${c}</div></div>`).join('')}
+  </div>`;
+
+  if (p.series) {
+    html += `<div class="section section-bg-dark">
+      <div class="section-label">CONTENT SERIES</div>
+      <div class="section-text">${p.series}</div>
+    </div>`;
+  }
+
+  if (p.scenes) {
+    html += `<div class="section section-bg-dark">
+      <div class="section-label">SIGNATURE SCENES</div>
+      ${p.scenes.map((s,i) => `<div class="item-row"><div class="item-num" style="color:${p.color}">${String(i+1).padStart(2,'0')}</div><div class="item-text">${s}</div></div>`).join('')}
+    </div>`;
+  }
+
+  if (p.visualRule) {
+    html += `<div class="section section-bg-gold" style="border:1px solid ${p.color}44">
+      <div class="section-label" style="color:${p.color}">VISUAL RULE</div>
+      <div class="section-text" style="color:#F5EDD5">${p.visualRule}</div>
+    </div>`;
+  }
+
+  if (p.bookNote) {
+    html += `<div class="section section-bg-gold" style="border:1px solid rgba(201,168,76,0.2)">
+      <div class="section-label">IN THE PLAYBOOK</div>
+      <div class="section-text" style="color:#C4A882">${p.bookNote}</div>
+    </div>`;
+  }
+
+  if (p.avoid) {
+    html += `<div class="section section-bg-card avoid-border">
+      <div class="section-label avoid-label">AVOID</div>
+      <div class="section-text">${p.avoid}</div>
+    </div>`;
+  }
+
+  if (p.whyItWorks) {
+    html += `<div class="section section-bg-card">
+      <div class="section-label">WHY IT WORKS</div>
+      <div class="section-text">${p.whyItWorks}</div>
+    </div>`;
+  }
+
+  document.getElementById('d-content').innerHTML = html;
+  document.getElementById('detail').classList.add('visible');
+  document.getElementById('sidebar').classList.add('narrow');
+}
+
+function closeDetail() {
+  selectedId = null;
+  document.getElementById('detail').classList.remove('visible');
+  document.getElementById('sidebar').classList.remove('narrow');
+  renderPillars(currentBrand);
+}
+
+function switchBrand(brand, btn) {
+  currentBrand = brand;
+  selectedId = null;
+  document.querySelectorAll('.brand-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('intro-majed').style.display = brand === 'majed' ? 'block' : 'none';
+  document.getElementById('intro-revv').style.display = brand === 'revv' ? 'block' : 'none';
+  document.getElementById('pillars-majed').style.display = brand === 'majed' ? 'block' : 'none';
+  document.getElementById('pillars-revv').style.display = brand === 'revv' ? 'block' : 'none';
+  document.getElementById('formula-revv').style.display = brand === 'revv' ? 'block' : 'none';
+  document.getElementById('detail').classList.remove('visible');
+  document.getElementById('sidebar').classList.remove('narrow');
+  renderPillars(brand);
+}
+
+// Init
+renderPillars('majed');
+renderPillars('revv');
+</script>
+</body>
+</html>
